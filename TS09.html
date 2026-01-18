@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+	<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+        <meta charset="UTF-8">
+
+        <title>TS</title>
+
+	<link rel="stylesheet" href="tscss02.css">
+
+</head>
+
+
+<body>
+	<header>
+		<h1>Turingov Stroj: web-aplikacija</h1>
+
+
+	</header>
+
+	<main>
+
+	
+    <table id="GlavnaTablica">
+        <tr>
+            <td><p id="pDelta">Unos delta tablice</p></td><td id="deltaPrikaz"></td>
+        </tr>
+        <tr>
+            <td id="pTraka">Unos trake</td><td><div id="trakaPrikaz" style="width:400px;resize: horizontal; overflow:scroll; overflow-x:auto; overflow-y: auto; white-space: nowrap; padding: 25px"></div></td>
+        </tr>
+        <tr>
+            <td id="trakaPokaz" style="width:360px"><div></div><div style ="width:inherit; resize:horizontal; overflow:scroll; overflow-x:auto; overflow-y: auto;"></div><div></div></td>
+            <td><div id="pPovijest" style="height:100px; width:400px;resize: both; overflow:scroll; overflow-x:auto; overflow-y: auto; white-space: nowrap; padding: 5px;"></div></td>
+        </td>
+        <tr>
+            <td></td><td id="pKontrole"></td>
+        </td>
+
+    </table>
+	
+
+
+	</main>	
+
+	<footer>MK MR MO PMF</footer>
+
+</body>
+
+<script src="prevoditelj03.js"></script>
+<script src="TSizracunavanje.js"></script>
+<script src="LaTeXprevoditelj.js"></script>
+<script>
+
+    traziDeltu();
+    traziTraku();
+    postaviKontrole();
+
+    function traziDeltu()
+    {
+        par = document.getElementById("pDelta");
+        inDelta = document.createElement("textarea");
+
+        inDelta.oninput = pokazujDeltu;
+
+        buttonDelta = document.createElement("button");
+        buttonDelta.textContent = "potvrdi";
+        buttonDelta.onclick = posaljiDeltu;
+
+        par.appendChild(inDelta);
+        par.appendChild(buttonDelta);
+
+    }
+
+    function pokazujDeltu()
+    {
+        TS = txtTS(inDelta.value);
+
+        pokaziDeltu();
+    }
+
+    function pokaziDeltu()
+    {
+        priDelta = document.getElementById("deltaPrikaz");
+
+        let tablica = stvoriDeltaTablicu( TS );
+
+        while (priDelta.children.length >0)
+        {
+            priDelta.children[0].remove();
+        }
+        priDelta.appendChild(tablica);
+    }
+
+    function posaljiDeltu()
+    {
+        TS=txtTS(inDelta.value);
+
+        priDelta = document.getElementById("deltaPrikaz");
+
+        let tablica = stvoriDeltaTablicu( TS );
+
+        while (priDelta.children.length >0)
+        {
+            priDelta.children[0].remove();
+        }
+        priDelta.appendChild(tablica);
+
+        if (TS.error != undefined)
+        {
+            for (let i=0; i<TS.error.length; i++)
+            {
+                let temp = document.createElement("div");
+                temp.innerHTML = TS.error[i];
+                priDelta.appendChild(temp);
+            }
+
+            return -1;
+        }
+
+        return 0;
+
+    }
+
+    function traziTraku()
+    {
+        parTraka = document.getElementById("pTraka");
+        inTraka = document.createElement("input");
+
+        inTraka.oninput = pokazujTraku;
+
+        buttonTraka = document.createElement("button");
+        buttonTraka.textContent = "potvrdi";
+        buttonTraka.onclick = posaljiTraku;
+
+        parTraka.appendChild(inTraka);
+        parTraka.appendChild(buttonTraka);
+    }
+
+    function pokazujTraku()
+    {
+        let tempSigma = [];
+
+        if(window.TS != undefined)
+        {
+            if(window.TS.Sigma != undefined)
+            {
+                tempSigma = TS.Sigma;
+            }
+        }
+
+        tempTraka = txtTraka(inTraka.value, tempSigma);
+        //tempTraka = inTraka.value.match(/jedi|\S/g)
+        //console.log(tempTraka);
+
+        pokTraka = document.getElementById("trakaPokaz");
+
+        if(tempSigma.length == 0)
+        {
+            pokTraka.children[0].innerHTML = "(Sigma nije definirana)";
+            pokTraka.children[1].innerHTML = tempTraka;
+
+            buttonTraka.disabled = true;
+        }
+        else
+        {
+            pokTraka.children[0].innerHTML = "&Sigma; = {" + tempSigma + "}";
+
+            let tempTrakaUBoji = [];
+            let uljez = false;
+
+            for(let i=0; i<tempTraka.length; i++)
+            {
+                let boja = "red";
+                if(tempSigma.includes(tempTraka[i]))
+                {
+                    boja = "green";
+                }
+                else
+                {
+                    uljez = true;
+                }
+                tempTrakaUBoji.push("<span style=\"color:"+boja+";\">"+tempTraka[i]+"</span>");
+            }
+
+            pokTraka.children[1].innerHTML = tempTrakaUBoji;
+
+            if(uljez)
+            {
+                pokTraka.children[2].innerHTML = "<span style=\"color: red;\"> Znakovi na traci nisu u Sigmi! </span>";
+                buttonTraka.disabled = true;
+            }
+            else
+            {
+                pokTraka.children[2].innerHTML = "" //ili da napisem 'ok'?
+                buttonTraka.disabled = false;
+            }
+
+        }
+    }
+
+    function posaljiTraku()
+    {
+        if(window.tempTraka == undefined)
+        {
+            traka = [];
+            //ako traka do sad nije bila definirana (u funkciji pokazujTraku)
+            //to znaci da nije bilo nikakvog unosa 
+        }
+        else
+        {
+            traka = tempTraka;
+        }
+
+        let priTraka = document.getElementById("trakaPrikaz");
+
+        let tablica = stvoriTraku(traka);
+
+        if(priTraka.children.length>0)
+        {
+            priTraka.children[0].remove();
+        }
+
+        priTraka.appendChild(tablica);
+    }
+
+    function postaviKontrole()
+    {
+        parKontrole = document.getElementById("pKontrole");
+
+        buttonNovo = document.createElement("Button");
+        buttonKorak = document.createElement("Button");
+        buttonKoraci = document.createElement("Button");
+
+        priTrenutniKorak = document.createElement("span");
+
+        //za slider je malo komplicirano
+        slider = document.createElement("input");
+        slider.type = "range";
+        slider.className = "slider";
+        slider.min = 0;
+        slider.max = 0; //ili "0"?
+        slider.style = "width: 100%"; //privremeno
+
+        //za checkbox
+        labelScrollaj = document.createElement("label");
+        labelScrollaj.textContent = "Scrollaj do označenog";
+
+        checkboxScrollaj = document.createElement("input");
+        checkboxScrollaj.type = "checkbox";
+        checkboxScrollaj.checked = true;
+
+
+
+        buttonNovo.textContent = "Pokreni ili restartaj";
+        buttonKorak.textContent = "Sljedeći korak";
+        buttonKoraci.textContent = "Napravi 100 koraka";
+
+        priTrenutniKorak.textContent = "0/0";
+
+        buttonNovo.onclick = novoIzracunavanje;
+        buttonKorak.onclick = jedanKorak;
+        buttonKoraci.onclick = function(){ viseKoraka(100); return; };
+        checkboxScrollaj.onclick = funkcijaScrollaj;
+        slider.oninput = funkcijaSlider;
+
+
+        parKontrole.appendChild(buttonNovo);
+        parKontrole.appendChild(buttonKorak);
+        parKontrole.appendChild(buttonKoraci);
+        parKontrole.appendChild(document.createElement("br"))
+
+        parKontrole.appendChild(labelScrollaj);
+        parKontrole.appendChild(checkboxScrollaj);
+
+        parKontrole.appendChild(slider);
+        parKontrole.appendChild(priTrenutniKorak);
+    }
+
+    function novoIzracunavanje()
+    {
+        if(window.TS == undefined)
+        {
+            posaljiDeltu();
+        }
+
+        if(window.traka == undefined)
+        {
+            if(buttonTraka.disabled != true) posaljiTraku();
+        }
+
+        if(window.TS == undefined || TS.error != undefined || window.traka == undefined)
+        {
+            alert("delta i/ili traka nisu definirani");
+            return -1;
+        }
+
+        if(window.izr == undefined)
+        {
+            izr = new TSizracunavanje(TS, traka);
+        }
+        else
+        {
+            izr.zaboravi();
+
+            izr = new TSizracunavanje(TS, traka);
+
+            while(parPovijest.children.length > 0)
+            {
+                parPovijest.lastChild.remove();
+            }
+
+            slider.max = 0;
+            priTrenutniKorak.textContent = "0/0";
+            fsPrethodni = 0;
+        }
+
+        parPovijest = document.getElementById("pPovijest");
+
+        parPovijest.appendChild(konfigRedak(izr.niz[0]));
+
+        return 0;
+    }
+
+    function jedanKorak()
+    {
+        if(window.izr == undefined)
+        {
+            novoIzracunavanje();
+        }
+
+        if(izr.niz[izr.niz.length-1].q==TS.zavrsno)
+        {
+            //ne dodajemo novu konfiguraciju
+            // pisemo poruku?
+            console.log("privremena poruka: Već smo u završnom stanju.");
+            return;
+        }
+
+        izr.korak();
+
+        let leni = izr.niz.length-1;
+
+        parPovijest.appendChild(konfigRedak(izr.niz[leni]));
+
+        slider.max = leni;
+
+        priTrenutniKorak.textContent = slider.value + "/" + leni;
+    }
+
+    function viseKoraka(broj = 100)
+    {
+        if(window.izr == undefined)
+        {
+            novoIzracunavanje();
+        }
+
+        let n = izr.koraci(izr.niz.length-1+broj);
+
+        for(let i = parPovijest.children.length; i<=n; i++)
+        {
+            parPovijest.appendChild(konfigRedak(izr.niz[i]));
+        }
+
+        if(slider.value == slider.max)
+        {
+            slider.max = n;
+            slider.value = n;
+            //ako je slider vec pokazuje na zadnji korak
+            //pomaknemo ga na novi zadnji korak
+            funkcijaSlider();
+        }
+        else
+        {
+            slider.max = n;
+            //inace ostavimo glavu slidera gdje je bila
+        }
+
+        priTrenutniKorak.textContent = slider.value + "/" + n;
+    }
+
+    function funkcijaScrollaj()
+    {
+        if(checkboxScrollaj.checked)
+        {
+            let tren = Number(slider.value);
+            parPovijest.children[tren].scrollIntoView();
+        }
+    }
+
+    var fsPrethodni=0;
+
+    function funkcijaSlider()
+    {
+        let tren = Number(slider.value);
+
+        priTrenutniKorak.textContent = tren + "/" + slider.max;
+
+        parPovijest.children[fsPrethodni].style="";
+
+        parPovijest.children[tren].style="background: gray; min-width: max-content";
+
+        if(checkboxScrollaj.checked)
+        {
+            parPovijest.children[tren].scrollIntoView();
+        }
+
+        fsPrethodni = tren;
+
+        let priTraka = document.getElementById("trakaPrikaz");
+
+        let konfig = izr.niz[slider.value];
+
+        let tablica = stvoriTraku(konfig.t);
+
+        tablica.children[0].children[konfig.n].textContent = konfig.q;
+
+        if(priTraka.children.length>0)
+        {
+            priTraka.children[0].remove();
+        }
+
+        priTraka.appendChild(tablica);
+    }
+
+    //u budućoj verziji skratiti ove tri funkcije
+    //jedan (stanje)
+    function urediStanje()
+    {
+        let pad = stvoriPadajuciIzbornik(TS.skupQ);
+        pad.value = null;
+        pad.oninput = unesiStanje;
+
+        event.target.replaceWith(pad);
+        
+    }
+    function unesiStanje()
+    {
+        let x = event.target.parentNode.parentNode.rowIndex-1;
+        let y = event.target.parentNode.cellIndex-1;
+
+        if( TS.delta[x][y] == undefined ) { TS.delta[x][y] = {}; }
+        TS.delta[x][y].q = event.target.value;
+
+        pokaziDeltu();
+
+        //azuriraj txt-tablicu (napraviti f-ju za to?)
+        inDelta.value = TStxt(TS);
+    }
+    //dva (znak)
+    function urediZnak()
+    {
+        let pad = stvoriPadajuciIzbornik(TS.Gama);
+        pad.value = null;
+        pad.oninput = unesiZnak;
+
+        event.target.replaceWith(pad);
+        
+    }
+    function unesiZnak()
+    {
+        let x = event.target.parentNode.parentNode.rowIndex-1;
+        let y = event.target.parentNode.cellIndex-1;
+
+        if( TS.delta[x][y] == undefined ) { TS.delta[x][y] = {}; }
+        TS.delta[x][y].znak = event.target.value;
+
+        pokaziDeltu();
+
+        inDelta.value = TStxt(TS);
+    }
+
+    //tri (pomak)
+    function urediPomak()
+    {
+        let pad = stvoriPadajuciIzbornik([Number(-1),Number(1)]);
+        pad.value = null;
+        pad.oninput = unesiPomak;
+
+        event.target.replaceWith(pad);
+        
+    }
+    function unesiPomak()
+    {
+        let x = event.target.parentNode.parentNode.rowIndex-1;
+        let y = event.target.parentNode.cellIndex-1;
+
+        if( TS.delta[x][y] == undefined ) { TS.delta[x][y] = {}; }
+        TS.delta[x][y].d = event.target.value;
+
+        pokaziDeltu();
+
+        inDelta.value = TStxt(TS);
+    }
+    
+
+    //pomocne funkcije
+
+    // od konfiguracije (objekta { q: string, n: broj, t: array} ) stvara HTML element
+    // 
+    function konfigRedak(konfiguracija)
+    {
+        let redak =  document.createElement("div");
+        redak.innerHTML = konfiguracija.q + " : ";
+        redak.innerHTML += konfiguracija.t.slice(0,konfiguracija.n).join(" ");
+        redak.innerHTML += " <span style=\"border: solid black 1px\">" + konfiguracija.t[konfiguracija.n] + "</span> ";
+        redak.innerHTML += konfiguracija.t.slice(konfiguracija.n+1).join(" ");
+
+        return redak;
+    }
+
+    //stvara HTML tablicu i puni ju s deltom iz TS-a
+    //mora se poslati cijeli TS objekt
+    function stvoriDeltaTablicu( TS )
+    {
+        let deltaTablica = stvoriTablicu(TS.skupQ.length, TS.Gama.length+1);
+
+        deltaTablica.children[0].children[0].innerHTML = '&delta;';
+
+        for(let i=0; i<TS.Gama.length; i++)
+        {
+            deltaTablica.children[0].children[i+1].innerHTML = "&nbsp;"+TS.Gama[i]+"&nbsp;";
+            deltaTablica.children[0].children[i+1].className = "deltah"; //privremeno
+        }
+        for(let i=0; i<TS.skupQ.length-1; i++)
+        {
+            deltaTablica.children[i+1].children[0].textContent = TS.skupQ[i];
+            deltaTablica.children[i+1].children[0].className = "deltap"; //privremeno
+        }
+
+        for(let i=0; i<TS.delta.length; i++)
+        {
+            for(let j=0; j<TS.delta[i].length || j<TS.Gama.length; j++)
+            {
+                if(j+1 >= deltaTablica.children[i+1].children.length)
+                {
+                    deltaTablica.children[i+1].appendChild(document.createElement("td"));
+                }
+
+                let deltaT = deltaTablica.children[i+1].children[j+1];
+                
+                let tt = TS.delta[i][j];
+
+                deltaT.innerHTML = "<span></span><span></span><span></span>"
+
+                if( tt == undefined)
+                {
+                    deltaT.children[0].innerHTML = "&nbsp;&nbsp;&nbsp;"
+                    deltaT.children[1].innerHTML = "&nbsp;&nbsp;&nbsp;"
+                    deltaT.children[2].innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;"
+                }
+                else
+                {
+                    if(tt.q == undefined)
+                    {
+                        deltaT.children[0].innerHTML = "&nbsp;?,&nbsp;"
+                        deltaT.children[0].className = "gr";
+                    }
+                    else
+                    {
+                        deltaT.children[0].innerHTML = "&nbsp;"+tt.q+","
+                    }
+
+                    if(tt.znak == undefined)
+                    {
+                        deltaT.children[1].innerHTML = "&nbsp;?,&nbsp;"
+                        deltaT.children[1].className = "gr";
+                    }
+                    else
+                    {
+                        deltaT.children[1].innerHTML = "&nbsp;"+tt.znak+","
+                    }
+
+                    if(tt.d == undefined)
+                    {
+                        deltaT.children[2].innerHTML = "&nbsp;?,&nbsp;"
+                        deltaT.children[2].className = "gr";
+                    }
+                    else
+                    {
+                        let plus = "";
+                        if (tt.d>0){plus=plus+"+";}
+                        deltaT.children[2].innerHTML = "&nbsp;"+plus+tt.d+"&nbsp;"
+                    }
+                }
+
+                deltaT.children[0].onclick = urediStanje;
+                deltaT.children[1].onclick = urediZnak;
+                deltaT.children[2].onclick = urediPomak;
+            }
+        }
+
+        return deltaTablica;
+    }
+
+    // stvara HTML tablicu s 2 reda
+    // jedan red puni znakovima s trake a jedan je za glavu
+    function stvoriTraku(traka, broj=0, praznina="_")
+    {
+        broj = Math.max(traka.length, broj);
+        let trakaTablica = stvoriTablicu(2, broj);
+
+        for(let i=0; i<traka.length; i++)
+        {
+            trakaTablica.children[1].children[i].textContent = traka[i];
+        }
+
+        for(let i=traka.length; i<broj; i++)
+        {
+            trakaTablica.children[1].children[i].textContent = praznina;
+        }
+
+        return trakaTablica;
+
+    }
+
+    //stvara m*n HTML tablicu
+    function stvoriTablicu(m, n)
+    {
+        let tablica = document.createElement("table");
+
+        for(let i=0; i<m; i++)
+        {
+            let red = document.createElement("tr");
+
+            for(let j=0; j<n; j++)
+            {
+                red.appendChild(document.createElement("td"));
+            }
+
+            tablica.appendChild(red);
+        }
+
+        return tablica;
+    }
+
+    function stvoriPadajuciIzbornik(Arr)
+    {
+        let padajuci = document.createElement("select");
+
+        for(let i=0; i<Arr.length; i++)
+        {
+            let aa = document.createElement("option");
+            aa.value = Arr[i];
+            aa.textContent = Arr[i];
+            padajuci.appendChild(aa);
+        }
+
+        return padajuci;
+    }
+
+
+</script>
+
+
+</html>

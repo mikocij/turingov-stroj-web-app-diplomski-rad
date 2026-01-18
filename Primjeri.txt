@@ -1,0 +1,32 @@
+
+"obrisi zadnji"
+
+    a    b    _
+qp  +qm  +qm  !
+qm  +    +    -qb
+qb  _.   _.   .
+
+
+
+"Pola"
+
+   a   _   A
+qp A+2 .   !
+qm +   -3  !
+qb _-4 !   !
+qv -   !   a+1
+
+
+
+"Ananas"
+
+    a     n     s     _     A   
+qp  A+pa  A+pn  A+ps  .     !   
+pa  +     a+pn  a+ps  a-v1  !   
+pn  n+pa  +     n+ps  n-v1  !   
+ps  s+pa  s+pn  +     s-v1  !   
+v1  -     -     -     !     a+v2
+v2  +qp   +qp   +qp   !     !   
+
+
+

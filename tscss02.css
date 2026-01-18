@@ -1,0 +1,63 @@
+body
+{
+    font-family: sans-serif;
+    background-color: #f0f0ff;
+
+    padding: 0px;
+    margin: 0px;
+}
+
+header
+{
+    text-align: center;
+    padding: 20px;
+
+    background-color: #e0e0f8;
+}
+
+#GlavnaTablica
+{
+    margin: 10px;
+    
+}
+
+#deltaPrikaz, #trakaPrikaz, #pPovijest
+{
+    font-family: "Courier new";
+}
+
+
+
+
+#deltaPrikaz table
+{
+    border: solid black 1px;
+    border-collapse: collapse;
+    background-color: #f4f4f8;
+    margin: 5px;
+}
+
+#deltaPrikaz td
+{
+    border: solid black 1px;
+}
+
+.deltah
+{
+    background-color: #d0d0f8;
+}
+
+.deltap
+{
+    background-color: #f8f8d0;
+}
+
+.gr
+{
+    background-color:#fdd;
+}
+
+.test
+{
+    background-color:#789abc;
+}
